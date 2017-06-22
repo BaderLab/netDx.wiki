@@ -1,13 +1,6 @@
-This is Google's cache of http://pages.genemania.org/tools/. It is a snapshot of the page as it appeared on 17 Jun 2017 16:37:13 GMT.
-The current page could have changed in the meantime. Learn more
-Full versionText-only versionView sourceTip: To quickly find your search term on this page, press Ctrl+F or ⌘-F (Mac) and use the find bar.
-Skip to content
-GeneMANIA
+# GeneMANIA command line tools reference documentation
 
-
-#GeneMANIA command line tools reference documentation
-
-##Installation
+## Installation
 
 First, you need to download the GeneMANIA JAR file. If you already installed the plugin through Cytoscape, you can find it in one of the following places:
 
@@ -19,9 +12,9 @@ Unix/Mac: ~/genemania_plugin/gmdata-id/
 Windows: My Documents\genemania_plugin\gmdata-id\
 Otherwise, you can use Data Admin to install one of the available data sets from genemania.org.
 
-##Available Tools
+## Available Tools
 
-###Data Import & Management
+### Data Import & Management
 ```
 Data Admin	Downloads and manages GeneMANIA data sets from genemania.org.
 Gene Sanitizer	Prints out the mappings between the given gene list and GeneMANIA’s preferred identifiers.
@@ -189,7 +182,7 @@ SOFT-formatted expression profiles (e.g. from GEO)
 –color RRGGBB	Optional. The colour of the network group being created. Only applicable when the group specified by --group does not already exist. Defaults to 000000 (i.e. black).
 –verbose	Optional. Makes NetworkImporter print more details about what’s happening.
 
-##Query Runner
+## Query Runner
 
 Runs one or more predictions and writes the results to disk. Each prediction needs to be provided in the form of a query file. One prediction report is generated for each query file.
 Usage (32-bit JVM):
@@ -206,31 +199,31 @@ Options:
 
 **Name	Description**
 ```
-–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
-–in input-format	Optional. The format of the query files, which can be one of:
-flat (default): Tab-delimited (example).
-xml: Not yet supported.
-–out output-format	Optional. The format of the output files, which can be one of:
-genes (default): List of result genes ordered by score; one per line.
-flat: Tab-delimited report containing details of prediction results and query parameters.
-xml: XML-formatted report containing details of prediction results and query parameters.
-scores: List of result genes with scores ordered by score for the entire genome (ignores related genes limit); one per line.
+–data  directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
+–in    input-format	Optional. The format of the query files, which can be one of:
+                                   flat (default): Tab-delimited (example).
+                                   xml: Not yet supported. 
+–out   output-format	Optional. The format of the output files, which can be one of:
+                               genes (default): List of result genes ordered by score; one per line.
+                               flat: Tab-delimited report containing details of prediction results and query parameters.
+                               xml: XML-formatted report containing details of prediction results and query parameters.
+                               scores: List of result genes with scores ordered by score for the entire genome (ignores related genes limit); one per line.
 –scoring-method method	Optional. The method used to compute the gene scores, which can be one of:
-discriminant (default): GeneMANIA’s classic scoring method.
-z: Z-scores.
-–ids id-types	Optional. A comma-separated list of identifier types, in descending order of preference, which may be one or more of the following:
-Ensembl Gene Name
-Entrez Gene Name
-Ensembl Gene ID
-RefSeq mRNA ID
-TAIR ID
-Uniprot ID
-Uniprot AC
-RefSeq Protein ID
-Ensembl Protein ID
-Entrez Gene ID
+                               discriminant (default): GeneMANIA’s classic scoring method.
+                               z: Z-scores.
+–ids id-types	               Optional. A comma-separated list of identifier types, in descending order of preference, which may be one or more of the following:
+ 				Ensembl Gene Name
+				Entrez Gene Name
+				Ensembl Gene ID
+				RefSeq mRNA ID
+				TAIR ID
+				Uniprot ID
+				Uniprot AC
+				RefSeq Protein ID
+				Ensembl Protein ID
+				Entrez Gene ID
 If the most preferred identifier is not available for a given gene, the next most preferred identifier is selected. The list above reflects the default order of preference.
-–results directory	Optional. Path to where the prediction result files will be created (one per input query file). Defaults to the current working directory.
+–results directory	        Optional. Path to where the prediction result files will be created (one per input query file). Defaults to the current working directory.
 –threads number	Optional. The maximum number of parallel predictions. Ideally this should be set to the number of processing cores. Defaults to 1.
 –verbose	Optional. Makes QueryRunner print more details about what’s happening.
 –list-networks organism-name	Optional. Lists the available networks for the given organism. You may need to put quotes around the organism name if invoked from a shell.
@@ -334,27 +327,26 @@ Query File Format:
 
 Network Assessor uses the same query file format as Cross Validator.
 
-Validation Set Maker
+## Validation Set Maker
 
 Produces sets of genes based on Gene Ontology (GO) annotations for use in cross validation. One gene set is created for each GO category in the ontology. More specific annotations are propagated up to all genes associated with any of the parent annotations.
 
 Usage (32-bit JVM):
-
-java -Xmx900M -jar GeneMANIA.jar ValidationSetMaker options
+`java -Xmx900M -jar GeneMANIA.jar ValidationSetMaker options`
 Usage (64-bit JVM):
-
-java -d64 -Xmx3G -jar GeneMANIA.jar ValidationSetMaker options
+`java -d64 -Xmx3G -jar GeneMANIA.jar ValidationSetMaker options`
 Options:
-
+```
 Name	Description
 –organism name	The name or taxonomy id of an organism whose genes should be considered.
 –query filename	The file where the resulting validation set should be saved.
 –db JDBC-connection-string	Optional. A JDBC connection string for a GO MySQL database. No other database backends are currently supported. Defaults to EBI’s MySQL instance (i.e. jdbc:mysql://mysql.ebi.ac.uk:4085/go_latest?user=go_select&password=amigo)
 –branch GO-branch	Optional. One of bp, mf, cc, or all, which selects GO categories from the biological process, molecular function, cellular component, or all branches, respectively. Defaults to all.
 Common Options
+```
 
 Organisms:
-
+```
 Name	Taxonomy Id
 A. Thaliana	3702
 C. Elegans	6239
@@ -363,12 +355,12 @@ H. Sapiens	9606
 M. Musculus	10090
 S. Cerevisiae	4932
 R. Norvegicus	10116
-Networks
+```
+###Networks
 
 Networks may be specified by type or by name. To get a full listing of network names, use the option --list-networks.
-
 Available Network Types:
-
+```
 coexp	Co-expression
 coloc	Co-localization
 gi	Genetic interactions
@@ -380,8 +372,9 @@ other	Networks that don’t belong to any of the above types.
 default	The default set of networks used by the Cytoscape plugin and genemania.org.
 all	Shorthand for specifying all available networks
 preferred	Shorthand for coexp,pi,gi. Typically used for cross validation.
+```
 Weighting Methods
-
+```
 automatic	Default — The networks are weighted such that the query genes interact as much as possible.
 Note: This option corresponds to the query gene-based combining method on the web site. If you want the same behaviour as the web site’s automatic combining method, use automatic_relevance.
 
@@ -392,8 +385,4 @@ For Organisms With GO Annotations:
 bp	Networks are weighted in an attempt to reproduce Gene Ontology Biological Process co-annotation patterns.
 mf	Networks are weighted in an attempt to reproduce Gene Ontology Molecular Function co-annotation patterns.
 cc	Networks are weighted in an attempt to reproduce Gene Ontology Cellular Component co-annotation patterns.
-Have a is far very. White for. Barely spots, viagra online violet CHEAPEST have was Almond finding give, Vine it plain.
-
-Since products than the around love store stars http://bestviagraoriginals.com/ to – it. Also old fuller like coat found skin look.
-
-
+```
