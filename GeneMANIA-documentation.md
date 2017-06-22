@@ -2,33 +2,7 @@
 
 This page was copied from a cached version of http://pages.genemania.org/tools. The GeneMANIA tools used by netDx are `ProfileToNetworkDriver` and `QueryRunner`. While this page keeps all the information for these other functions, only these two functions are required for netDx. GeneMANIA Jar is packaged as part of the netDx R software package
 
-## Installation
 
-First, you need to download the GeneMANIA JAR file. If you already installed the plugin through Cytoscape, you can find it in one of the following places:
-Unix/Mac: `~/.cytoscape/Cytoscape Version/plugins/GeneMANIA-Version/`
-Windows: `My Documents\.cytoscape\Cytoscape Version\plugins\GeneMANIA-Version\`
-
-Second, you need a data set. If you’ve used the Cytoscape plugin to perform predictions, you’ll already have one installed in one of these locations:
-
-Unix/Mac: `~/genemania_plugin/gmdata-id/`
-Windows: `My Documents\genemania_plugin\gmdata-id\`
-Otherwise, you can use Data Admin to install one of the available data sets from genemania.org.
-
-## Available Tools
-
-### Data Import & Management
-```
-Data Admin	Downloads and manages GeneMANIA data sets from genemania.org.
-Gene Sanitizer	Prints out the mappings between the given gene list and GeneMANIA’s preferred identifiers.
-Id Importer	Creates a new data set from a set of identifiers and aliases. The identifiers correspond to node labels.
-Network Importer	Imports network/profile data from a file into a GeneMANIA data set.
-Prediction
-Query Runner	Runs one or more predictions and writes the results to disk. Each prediction needs to be provided in the form of a query file. One prediction report is generated for each query file.
-Validation
-Cross Validator	Performs k-fold cross validation on the prediction algorithm for a given set of pre-classified genes. Cross Validator reports on the following evaluation measures: area under the ROC curve (AUC-ROC), area under the precision-recall curve (AUC-PR), and precision at fixed recall.
-Network Assessor	Assesses the value of a set of networks by performing k-fold cross validation against a baseline network set, as well as the networks to assess. The percentage error of each validation measure is computed for each query in the validation set and reported.
-Validation Set Maker	Produces sets of genes based on Gene Ontology (GO) annotations for use in cross validation. One gene set is created for each GO category in the ontology. More specific annotations are propagated up to all genes associated with any of the parent annotations.
-```
 ## Query Runner
 
 Runs one or more predictions and writes the results to disk. Each prediction needs to be provided in the form of a query file. One prediction report is generated for each query file.
@@ -96,6 +70,34 @@ related-gene-limit
 [ combining-method ]
 ```
 # --- Tools not used by netDx --- 
+
+## Installation
+
+First, you need to download the GeneMANIA JAR file. If you already installed the plugin through Cytoscape, you can find it in one of the following places:
+Unix/Mac: `~/.cytoscape/Cytoscape Version/plugins/GeneMANIA-Version/`
+Windows: `My Documents\.cytoscape\Cytoscape Version\plugins\GeneMANIA-Version\`
+
+Second, you need a data set. If you’ve used the Cytoscape plugin to perform predictions, you’ll already have one installed in one of these locations:
+
+Unix/Mac: `~/genemania_plugin/gmdata-id/`
+Windows: `My Documents\genemania_plugin\gmdata-id\`
+Otherwise, you can use Data Admin to install one of the available data sets from genemania.org.
+
+## Available Tools
+
+### Data Import & Management
+```
+Data Admin	Downloads and manages GeneMANIA data sets from genemania.org.
+Gene Sanitizer	Prints out the mappings between the given gene list and GeneMANIA’s preferred identifiers.
+Id Importer	Creates a new data set from a set of identifiers and aliases. The identifiers correspond to node labels.
+Network Importer	Imports network/profile data from a file into a GeneMANIA data set.
+Prediction
+Query Runner	Runs one or more predictions and writes the results to disk. Each prediction needs to be provided in the form of a query file. One prediction report is generated for each query file.
+Validation
+Cross Validator	Performs k-fold cross validation on the prediction algorithm for a given set of pre-classified genes. Cross Validator reports on the following evaluation measures: area under the ROC curve (AUC-ROC), area under the precision-recall curve (AUC-PR), and precision at fixed recall.
+Network Assessor	Assesses the value of a set of networks by performing k-fold cross validation against a baseline network set, as well as the networks to assess. The percentage error of each validation measure is computed for each query in the validation set and reported.
+Validation Set Maker	Produces sets of genes based on Gene Ontology (GO) annotations for use in cross validation. One gene set is created for each GO category in the ontology. More specific annotations are propagated up to all genes associated with any of the parent annotations.
+```
 
 ## Data Admin
 
