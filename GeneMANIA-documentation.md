@@ -1,15 +1,17 @@
-# GeneMANIA command line tools reference documentation
+**This page is of relevance to netDx developers, and not to a user. You do not need this information if you are only using netDx to build custom predictors.**
+
+This page was copied from a cached version of http://pages.genemania.org/tools. The GeneMANIA tools used by netDx are `ProfileToNetworkDriver` and `QueryRunner`. While this page keeps all the information for these other functions, only these two functions are required for netDx. GeneMANIA Jar is packaged as part of the netDx R software package
 
 ## Installation
 
 First, you need to download the GeneMANIA JAR file. If you already installed the plugin through Cytoscape, you can find it in one of the following places:
+Unix/Mac: `~/.cytoscape/Cytoscape Version/plugins/GeneMANIA-Version/`
+Windows: `My Documents\.cytoscape\Cytoscape Version\plugins\GeneMANIA-Version\`
 
-Unix/Mac: ~/.cytoscape/Cytoscape Version/plugins/GeneMANIA-Version/
-Windows: My Documents\.cytoscape\Cytoscape Version\plugins\GeneMANIA-Version\
 Second, you need a data set. If you’ve used the Cytoscape plugin to perform predictions, you’ll already have one installed in one of these locations:
 
-Unix/Mac: ~/genemania_plugin/gmdata-id/
-Windows: My Documents\genemania_plugin\gmdata-id\
+Unix/Mac: `~/genemania_plugin/gmdata-id/`
+Windows: `My Documents\genemania_plugin\gmdata-id\`
 Otherwise, you can use Data Admin to install one of the available data sets from genemania.org.
 
 ## Available Tools
@@ -27,161 +29,6 @@ Cross Validator	Performs k-fold cross validation on the prediction algorithm for
 Network Assessor	Assesses the value of a set of networks by performing k-fold cross validation against a baseline network set, as well as the networks to assess. The percentage error of each validation measure is computed for each query in the validation set and reported.
 Validation Set Maker	Produces sets of genes based on Gene Ontology (GO) annotations for use in cross validation. One gene set is created for each GO category in the ontology. More specific annotations are propagated up to all genes associated with any of the parent annotations.
 ```
-
-## Data Admin
-
-Downloads and manages GeneMANIA data sets from genemania.org. Each data set consists of multiple organisms which are identified by their data-id. Organisms can be installed and removed individually as needed.
-
-Commands:
-
-list: Lists available data sets.
-Usage:
-
-list
-Example:
-
-$ java -jar GeneMania.jar DataAdmin list
-Data Set ID	Total Size	Database Version
-2013-10-15	9351.08 MB	15 October 2013
-2013-10-15-core	2059.38 MB	15 October 2013
-2013-10-15-open_license	9324.49 MB	15 October 2013
-2012-08-02	5994.14 MB	19 July 2012
-2012-08-02-core	1764.09 MB	19 July 2012
-2012-08-02-open_license	5963.38 MB	19 July 2012
-...
-install: Installs the infrastructure for the given data set ID without actually installing any organism data.
-Usage:
-
-install data-set-id
-…where data-set-id is one of the IDs given by the list command above.
-
-Example:
-
-$ java -jar GeneMania.jar DataAdmin install 2013-10-15-core
-This example will download the data set into the directory gmdata-2013-10-15-core in the current directory.
-
-list-data: Lists the data available for download for a particular data set.
-Usage:
-
-list path/to/data/set
-…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above.
-
-Example:
-
-$ java -jar GeneMania.jar DataAdmin list-data gmdata-2013-10-15-core
-Data ID	Description	Status
-1	A. thaliana Arabidopsis (424 MB)	
-2	C. elegans Worm (141 MB)	
-3	D. melanogaster Fly (237 MB)	
-4	H. sapiens Human (413 MB)	
-5	M. musculus Mouse (412 MB)	
-6	S. cerevisiae Baker's yeast (148 MB)	
-7	R. norvegicus Rat (154 MB)	
-8	D. rerio Zebrafish (126 MB)	
-install-data: Downloads and installs data with the given ID from genemania.org.
-Usage:
-
-install-data path/to/data/set data-id [data-id ...]
-…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above; and data-id is one of the IDs given by the list-data command, or all, which is an alias for all available data for the given data set.
-
-Example: Installing yeast data
-
-$ java -jar GeneMania.jar DataAdmin install-data gmdata-2013-10-15-core 6
-Example: Installing all data for 2013-10-15-core
-
-$ java -jar GeneMania.jar DataAdmin install-data gmdata-2013-10-15-core all
-uninstall-data: Deletes previously installed data from a data set.
-Usage:
-
-uninstall-data path/to/data/set data-id [data-id ...]
-…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above; and data-id is one of the IDs given by the list-data command.
-
-Example: Uninstalling human data
-
-$ java -jar GeneMania.jar DataAdmin uninstall-data gmdata-2013-10-15-core 4
-Gene Sanitizer
-
-Prints out the mappings between the given gene list and GeneMANIA’s preferred identifiers. This tool is useful for checking which of your genes are recognized by GeneMANIA. The output is a tab-delimited text file containing one mapping per line. The first item is GeneMANIA’s preferred identifier, or nothing, if the identifier that follows isn’t recognized.
-
-Usage:
-
-java -Xmx900M -jar GeneMANIA.jar GeneSanitizer options gene-list-file
-Example Gene List:
-
-YMR043W
-YPR113W
-YCL067C
-YIL015W
-YNOT?
-YCR084C
-YFL026W
-YHR084W
-YGL008C
-YNL145W
-Example Output:
-
-YMR043W	MCM1
-YPR113W	PIS1
-YCL067C	HMLALPHA2
-YIL015W	BAR1
-YNOT?	
-YCR084C	TUP1
-YFL026W	STE2
-YHR084W	STE12
-YGL008C	PMA1
-YNL145W	MFA2
-Options:
-
-Name	Description
-–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
-–organism name	The name or taxonomy id of an organism whose genes should be considered.
-Id Importer
-
-Creates a new data set from a set of identifiers and aliases. The identifiers correspond to node labels. Although the resulting data set is generally treated like an organism, where the given ids denote its genome, it does not have to be an organism. The identifiers can be anything, as long as they’re unique within the data set.
-
-Usage:
-
-java -Xmx900M -jar GeneMANIA.jar IdImporter options
-Options:
-
-Name	Description
-–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
-–filename file-name	The path to a file that contains a complete set of identifiers that will serve as the basis of a new data set. Each line in the file should follow this format:
-primary-id ( \t alias-1 ... )
-–name entity-name	The name of the resulting entity (e.g. organism).
-–alias entity-name	Optional. An alias for the resulting entity (e.g. shorter, informal name)
-–taxid number	Optional. The taxonomy id of the resulting entity, if applicable.
-–description description	Optional. A description of the resulting entity.
-Network Importer
-
-Imports network/profile data from a file into a GeneMANIA data set.
-
-Usage (32-bit JVM):
-
-java -Xmx1800M -jar GeneMANIA.jar NetworkImporter options
-Usage (64-bit JVM):
-
-java -d64 -Xmx3G -jar GeneMANIA.jar NetworkImporter options
-Options:
-
-Name	Description
-–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
-–organism name	The name or taxonomy id of an organism whose genes should be considered.
-–filename path	Path to a file containing either interaction or profile data. Supported types of data include:
-unweighted networks
-GENE1 \t GENE2
-weighted networks
-GENE1 \t GENE2 \t SCORE
-expression profiles
-GENE \t EXPR1 ( \t EXPR2 ... )
-SOFT-formatted expression profiles (e.g. from GEO)
-–name network-name	The name of the new network.
-–description description	Optional. A description of the new network.
-–group network-type	Optional. The network group to which the new network will be added. If this group does not exist, it will be created. Defaults to other.
-–group-description description	Optional. A short description for a network group being created. Only applicable when the group specified by --group does not already exist.
-–color RRGGBB	Optional. The colour of the network group being created. Only applicable when the group specified by --group does not already exist. Defaults to 000000 (i.e. black).
-–verbose	Optional. Makes NetworkImporter print more details about what’s happening.
-
 ## Query Runner
 
 Runs one or more predictions and writes the results to disk. Each prediction needs to be provided in the form of a query file. One prediction report is generated for each query file.
@@ -248,6 +95,173 @@ networks
 related-gene-limit
 [ combining-method ]
 ```
+# --- Tools not used by netDx --- 
+
+## Data Admin
+
+Downloads and manages GeneMANIA data sets from genemania.org. Each data set consists of multiple organisms which are identified by their data-id. Organisms can be installed and removed individually as needed.
+
+Commands:
+
+list: Lists available data sets.
+Usage:
+
+list
+Example:
+
+$ java -jar GeneMania.jar DataAdmin list
+Data Set ID	Total Size	Database Version
+2013-10-15	9351.08 MB	15 October 2013
+2013-10-15-core	2059.38 MB	15 October 2013
+2013-10-15-open_license	9324.49 MB	15 October 2013
+2012-08-02	5994.14 MB	19 July 2012
+2012-08-02-core	1764.09 MB	19 July 2012
+2012-08-02-open_license	5963.38 MB	19 July 2012
+...
+install: Installs the infrastructure for the given data set ID without actually installing any organism data.
+Usage:
+
+install data-set-id
+…where data-set-id is one of the IDs given by the list command above.
+
+Example:
+
+$ java -jar GeneMania.jar DataAdmin install 2013-10-15-core
+This example will download the data set into the directory gmdata-2013-10-15-core in the current directory.
+
+list-data: Lists the data available for download for a particular data set.
+Usage:
+
+list path/to/data/set
+…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above.
+
+Example:
+```
+$ java -jar GeneMania.jar DataAdmin list-data gmdata-2013-10-15-core
+Data ID	Description	Status
+1	A. thaliana Arabidopsis (424 MB)	
+2	C. elegans Worm (141 MB)	
+3	D. melanogaster Fly (237 MB)	
+4	H. sapiens Human (413 MB)	
+5	M. musculus Mouse (412 MB)	
+6	S. cerevisiae Baker's yeast (148 MB)	
+7	R. norvegicus Rat (154 MB)	
+8	D. rerio Zebrafish (126 MB)	
+```
+install-data: Downloads and installs data with the given ID from genemania.org.
+Usage:
+```
+install-data path/to/data/set data-id [data-id ...]
+```
+…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above; and data-id is one of the IDs given by the list-data command, or all, which is an alias for all available data for the given data set.
+
+Example: Installing yeast data
+```
+$ java -jar GeneMania.jar DataAdmin install-data gmdata-2013-10-15-core 6
+```
+Example: Installing all data for 2013-10-15-core
+```
+$ java -jar GeneMania.jar DataAdmin install-data gmdata-2013-10-15-core all
+```
+uninstall-data: Deletes previously installed data from a data set.
+Usage:
+
+uninstall-data path/to/data/set data-id [data-id ...]
+…where path/to/data/set is the path to a data set downloaded by the Cytoscape plugin, or the install command above; and data-id is one of the IDs given by the list-data command.
+
+Example: Uninstalling human data
+
+$ java -jar GeneMania.jar DataAdmin uninstall-data gmdata-2013-10-15-core 4
+Gene Sanitizer
+
+Prints out the mappings between the given gene list and GeneMANIA’s preferred identifiers. This tool is useful for checking which of your genes are recognized by GeneMANIA. The output is a tab-delimited text file containing one mapping per line. The first item is GeneMANIA’s preferred identifier, or nothing, if the identifier that follows isn’t recognized.
+
+Usage:
+```
+java -Xmx900M -jar GeneMANIA.jar GeneSanitizer options gene-list-file
+```
+Example Gene List:
+```
+YMR043W
+YPR113W
+YCL067C
+YIL015W
+YNOT?
+YCR084C
+YFL026W
+YHR084W
+YGL008C
+YNL145W
+```
+Example Output:
+```
+YMR043W	MCM1
+YPR113W	PIS1
+YCL067C	HMLALPHA2
+YIL015W	BAR1
+YNOT?	
+YCR084C	TUP1
+YFL026W	STE2
+YHR084W	STE12
+YGL008C	PMA1
+YNL145W	MFA2
+```
+Options:
+```
+Name	Description
+–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
+–organism name	The name or taxonomy id of an organism whose genes should be considered.
+Id Importer
+
+Creates a new data set from a set of identifiers and aliases. The identifiers correspond to node labels. Although the resulting data set is generally treated like an organism, where the given ids denote its genome, it does not have to be an organism. The identifiers can be anything, as long as they’re unique within the data set.
+```
+
+Usage:
+```
+java -Xmx900M -jar GeneMANIA.jar IdImporter options
+```
+Options:
+```
+Name	Description
+–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
+–filename file-name	The path to a file that contains a complete set of identifiers that will serve as the basis of a new data set. Each line in the file should follow this format:
+primary-id ( \t alias-1 ... )
+–name entity-name	The name of the resulting entity (e.g. organism).
+–alias entity-name	Optional. An alias for the resulting entity (e.g. shorter, informal name)
+–taxid number	Optional. The taxonomy id of the resulting entity, if applicable.
+–description description	Optional. A description of the resulting entity.
+```
+
+## Network Importer
+
+Imports network/profile data from a file into a GeneMANIA data set.
+
+Usage (32-bit JVM):
+
+java -Xmx1800M -jar GeneMANIA.jar NetworkImporter options
+Usage (64-bit JVM):
+
+java -d64 -Xmx3G -jar GeneMANIA.jar NetworkImporter options
+Options:
+
+Name	Description
+–data directory	Path to a GeneMANIA data set (e.g. /Users/username/genemania_plugin/gmdata-2013-10-15).
+–organism name	The name or taxonomy id of an organism whose genes should be considered.
+–filename path	Path to a file containing either interaction or profile data. Supported types of data include:
+unweighted networks
+GENE1 \t GENE2
+weighted networks
+GENE1 \t GENE2 \t SCORE
+expression profiles
+GENE \t EXPR1 ( \t EXPR2 ... )
+SOFT-formatted expression profiles (e.g. from GEO)
+–name network-name	The name of the new network.
+–description description	Optional. A description of the new network.
+–group network-type	Optional. The network group to which the new network will be added. If this group does not exist, it will be created. Defaults to other.
+–group-description description	Optional. A short description for a network group being created. Only applicable when the group specified by --group does not already exist.
+–color RRGGBB	Optional. The colour of the network group being created. Only applicable when the group specified by --group does not already exist. Defaults to 000000 (i.e. black).
+–verbose	Optional. Makes NetworkImporter print more details about what’s happening.
+
 
 ## Cross Validator
 
