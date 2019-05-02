@@ -1,8 +1,9 @@
 In this example, we will use netDx to run **nested cross-validation design** using multiple datatypes and custom similarity metrics.
 
 ## Table of Contents
-[Introduction](#introduction)
-[Setup](#setup)
+* [Introduction](#introduction)
+* [Setup](#setup)
+* Add other subheaders here.
 
 # Introduction
 In the nested design, cross-validation is performed repeatedly over multiple random splits of the data into train and blind test partitions. Feature selected networks are those that consistently score highly across the multiple splits.
