@@ -1,6 +1,10 @@
-# Introduction
 In this example, we will use netDx to run **nested cross-validation design** using multiple datatypes and custom similarity metrics.
 
+## Table of Contents
+[Introduction](#introduction)
+[Setup](#setup)
+
+# Introduction
 In the nested design, cross-validation is performed repeatedly over multiple random splits of the data into train and blind test partitions. Feature selected networks are those that consistently score highly across the multiple splits.
 
 Conceptually, this is what the higher-level logic looks like for a nested cross-validation design with 10-fold CV in the inner loop, and 100 splits in the outer loop:
