@@ -196,13 +196,429 @@ KIRC_makeNets <- function(dataList, groupList, netDir,...) {
     return(netList)
 }
 ```
-**Note:** `dataList` and `groupList` are generic containers that can contain whatever object the user requires to create PSN. **The custom function gives the user complete flexibility in feature design.** For instance, a dataset with mutation data may pass `GenomicRanges objects in `dataList`, to represent patient mutations, and `groupList` would contain `GenomicRanges` corresponding to loci to be grouped together in the resulting network.
-
+**Note:** `dataList` and `groupList` are generic containers that can contain whatever object the user requires to create PSN. **The custom function gives the user complete flexibility in feature design.** For instance, a dataset with mutation data may pass `GenomicRanges` objects in `dataList`, to represent patient mutations, and `groupList` would contain `GenomicRanges` corresponding to loci to be grouped together in the resulting network.
 
 # Run nested cross-validation
+Finally we call the function that runs the netDx predictor. We provide:
+
+number of train/test splits (outer loop of nested CV: `numSplits` parameter),
+number of folds for cross-validation (inner loop: `nFoldCV`),
+cutoff for networks within an inner loop (`CVcutoff`),
+and the information to create the PSN, including patient data (`dataList`), how variables are to be grouped into networks (`groupList`) and the custom function to generate features (`makeNetFunc`).
+
+Running the below takes a lot of time so we have commented it out. Feel free to uncomment and run. Change `numCores` to match the number of cores available on your machine for parallel processing.
+
+The call below runs nested two-fold cross-validation over 2 splits. Within each split, it:
+
+splits data into train/blind test using the default split of 80:20
+runs 2-fold cross-validation using the training samples
+uses networks that score >=1 out of 2 (`CVcutoff`) to classify blind test samples.
+
+!!! Note:Setting `numCores`>1 will not work in Rstudio. To increase `numCores`, use `knitr::purl("NestedCV_MultiData.Rmd")` to extract the R code from this notebook into its own file, change `numCores` and run in an interactive R client (i.e. by calling “R” on command-line). !!!
+```
+runPredictor_nestedCV(pheno,
+   dataList=dats,groupList=groupList,
+   makeNetFunc=KIRC_makeNets, ### custom network creation function
+   outDir=sprintf("%s/nestedCV_output",getwd()), ## absolute path
+   numCores=1L,nFoldCV=2L, CVcutoff=1L,numSplits=2L)
+```
+
+```
+## Predictor started at:
+## [1] "2017-09-13 11:01:27 EDT"
+## -------------------------------
+## # patients = 150
+## # classes = 2 { SURVIVEYES,SURVIVENO }
+## Sample breakdown by class
+## 
+##  SURVIVENO SURVIVEYES 
+##         70         80 
+## Nested CV design = 2 CV x 2 splits
+## Datapoints:
+##  clinical: 3 units
+##  rna: 20530 units
+## # input nets provided:
+## 
+## 
+## Custom function to generate input nets:
+## function(dataList, groupList, netDir,...) {
+##  netList <- c()
+##  # make RNA nets: group by pathway
+##  if (!is.null(groupList[["rna"]])) { 
+##  netList <- makePSN_NamedMatrix(dataList$rna, 
+##                  rownames(dataList$rna),
+##              groupList[["rna"]],netDir,verbose=FALSE, 
+##              writeProfiles=TRUE,...) 
+##  netList <- unlist(netList)
+##  cat(sprintf("Made %i RNA pathway nets\n", length(netList)))
+##  }
+##  
+##  # make clinical nets,one net for each variable
+##  netList2 <- c()
+##  if (!is.null(groupList[["clinical"]])) {
+##  netList2 <- makePSN_NamedMatrix(dataList$clinical, 
+##      rownames(dataList$clinical),
+##      groupList[["clinical"]],netDir,
+##      simMetric="custom",customFunc=netDx::normDiff, # custom function
+##      sparsify=TRUE,verbose=TRUE,append=TRUE,...)
+##  }
+##  netList2 <- unlist(netList2)
+##  cat(sprintf("Made %i clinical nets\n", length(netList2)))
+##  netList <- c(netList,netList2) 
+##  cat(sprintf("Total of %i nets\n", length(netList)))
+##  return(netList)
+## }
+## -------------------------------
+## 
+## -------------------------------
+## RNG seed = 1
+## -------------------------------
+## Setting seed for reproducibility: 5
+##             IS_TRAIN
+## STATUS       TRAIN TEST
+##   SURVIVENO     56   14
+##   SURVIVEYES    64   16
+## Made 3 RNA pathway nets
+## Made 3 clinical nets
+## Total of 6 nets
+## Got 6 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.008   0.000   4.549 
+## Got 6 networks from 6 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup
+## ******
+## Class: SURVIVEYES
+## 
+##    nonpred SURVIVEYES       <NA> 
+##         56         64          0 
+##  Writing GM queries: Inner CV loop:set seed: 42
+## Read 64 IDs
+##  2-fold CV
+##  Each iter will sample 32 records, 32 will be test
+## chunk 1: 32 test (1-32); 32 query
+## chunk 2: 32 test (33-64); 32 query
+## 1 2 Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   1.010   4.452  23.210  25.000  43.760  52.570 
+## filter_WtSum = 100.0; 4 of 4 networks left
+## Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    8.64   16.45   18.86   20.00   26.34   29.70 
+## filter_WtSum = 100.0; 5 of 5 networks left
+## 
+## ******
+## Class: SURVIVENO
+## 
+##   nonpred SURVIVENO      <NA> 
+##        64        56         0 
+##  Writing GM queries: Inner CV loop:set seed: 42
+## Read 56 IDs
+##  2-fold CV
+##  Each iter will sample 28 records, 28 will be test
+## chunk 1: 28 test (1-28); 28 query
+## chunk 2: 28 test (29-56); 28 query
+## 1 2 Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    0.86   12.55   21.83   25.00   34.28   55.48 
+## filter_WtSum = 100.0; 4 of 4 networks left
+## Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   22.42   29.35   36.27   33.34   38.80   41.32 
+## filter_WtSum = 100.0; 3 of 3 networks left
+## SURVIVEYES: 6 networks
+## Filter set provided; only making nets for those provided here
+##  rna: 3 of 3 nets left
+##  clinical: 3 of 3 nets left
+## Made 3 RNA pathway nets
+## Made 3 clinical nets
+## Total of 6 nets
+## Got 6 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.009   0.001   4.061 
+## Got 6 networks from 6 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup[1] "java -d64 -Xmx6G -cp /Library/Frameworks/R.framework/Versions/3.3/Resources/library/netDx/java/GeneMANIA-3.2B7.jar org.genemania.plugin.apps.QueryRunner  --data /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVEYES/dataset --in flat --out flat --threads 1 --results /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVEYES /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVEYES/SURVIVEYES_query 2>&1 > /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVEYES/SURVIVEYES_query.log"
+## * Attempt 1 : SURVIVEYES_query
+## QueryRunner time taken: 6.5 s
+## SURVIVENO: 5 networks
+## Filter set provided; only making nets for those provided here
+##  rna: 2 of 3 nets left
+##  clinical: 3 of 3 nets left
+## Made 2 RNA pathway nets
+## Made 3 clinical nets
+## Total of 5 nets
+## Got 5 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.009   0.000   3.775 
+## Got 5 networks from 5 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup[1] "java -d64 -Xmx6G -cp /Library/Frameworks/R.framework/Versions/3.3/Resources/library/netDx/java/GeneMANIA-3.2B7.jar org.genemania.plugin.apps.QueryRunner  --data /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVENO/dataset --in flat --out flat --threads 1 --results /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVENO /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVENO/SURVIVENO_query 2>&1 > /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng1/SURVIVENO/SURVIVENO_query.log"
+## * Attempt 1 : SURVIVENO_query
+## QueryRunner time taken: 4.3 s
+## *** 120 rows have an NA prediction (probably query samples that were not not ranked
+## Accuracy on 30 blind test subjects = 90.0%
+## -------------------------------
+## RNG seed = 2
+## -------------------------------
+## Setting seed for reproducibility: 10
+##             IS_TRAIN
+## STATUS       TRAIN TEST
+##   SURVIVENO     56   14
+##   SURVIVEYES    64   16
+## Made 3 RNA pathway nets
+## Made 3 clinical nets
+## Total of 6 nets
+## Got 6 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.008   0.001   4.239 
+## Got 6 networks from 6 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup
+## ******
+## Class: SURVIVEYES
+## 
+##    nonpred SURVIVEYES       <NA> 
+##         56         64          0 
+##  Writing GM queries: Inner CV loop:set seed: 42
+## Read 64 IDs
+##  2-fold CV
+##  Each iter will sample 32 records, 32 will be test
+## chunk 1: 32 test (1-32); 32 query
+## chunk 2: 32 test (33-64); 32 query
+## 1 2 Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   3.940   7.292  12.930  25.000  30.640  70.200 
+## filter_WtSum = 100.0; 4 of 4 networks left
+## Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    7.54   11.50   14.68   16.67   17.18   34.66 
+## filter_WtSum = 100.0; 6 of 6 networks left
+## 
+## ******
+## Class: SURVIVENO
+## 
+##   nonpred SURVIVENO      <NA> 
+##        64        56         0 
+##  Writing GM queries: Inner CV loop:set seed: 42
+## Read 56 IDs
+##  2-fold CV
+##  Each iter will sample 28 records, 28 will be test
+## chunk 1: 28 test (1-28); 28 query
+## chunk 2: 28 test (29-56); 28 query
+## 1 2 Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   10.20   10.45   19.16   25.00   33.71   51.47 
+## filter_WtSum = 100.0; 4 of 4 networks left
+## Net weight distribution:
+##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   1.670   7.045  12.420  33.330  49.160  85.910 
+## filter_WtSum = 100.0; 3 of 3 networks left
+## SURVIVEYES: 6 networks
+## Filter set provided; only making nets for those provided here
+##  rna: 3 of 3 nets left
+##  clinical: 3 of 3 nets left
+## Made 3 RNA pathway nets
+## Made 3 clinical nets
+## Total of 6 nets
+## Got 6 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.009   0.000   3.986 
+## Got 6 networks from 6 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup[1] "java -d64 -Xmx6G -cp /Library/Frameworks/R.framework/Versions/3.3/Resources/library/netDx/java/GeneMANIA-3.2B7.jar org.genemania.plugin.apps.QueryRunner  --data /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVEYES/dataset --in flat --out flat --threads 1 --results /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVEYES /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVEYES/SURVIVEYES_query 2>&1 > /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVEYES/SURVIVEYES_query.log"
+## * Attempt 1 : SURVIVEYES_query
+## QueryRunner time taken: 7.1 s
+## SURVIVENO: 5 networks
+## Filter set provided; only making nets for those provided here
+##  rna: 3 of 3 nets left
+##  clinical: 2 of 3 nets left
+## Made 3 RNA pathway nets
+## Made 2 clinical nets
+## Total of 5 nets
+## Got 5 networks
+##  * Creating placeholder files
+##  * Populating database files, recoding identifiers
+##  * Converting profiles to interaction networks
+##    user  system elapsed 
+##   0.009   0.000   4.070 
+## Got 5 networks from 5 profiles
+##  * Build GeneMANIA index
+##  * Build GeneMANIA cache
+##   * Cleanup[1] "java -d64 -Xmx6G -cp /Library/Frameworks/R.framework/Versions/3.3/Resources/library/netDx/java/GeneMANIA-3.2B7.jar org.genemania.plugin.apps.QueryRunner  --data /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVENO/dataset --in flat --out flat --threads 1 --results /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVENO /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVENO/SURVIVENO_query 2>&1 > /Users/shraddhapai/Documents/Software/netDx/examples/nestedCV_output/rng2/SURVIVENO/SURVIVENO_query.log"
+## * Attempt 1 : SURVIVENO_query
+## QueryRunner time taken: 5.7 s
+## *** 120 rows have an NA prediction (probably query samples that were not not ranked
+## Accuracy on 30 blind test subjects = 76.7%
+## Predictor completed at:
+## [1] "2017-09-13 11:05:16 EDT"
+```
 
 # Examine results directory
+The results directory contains the log file (`log.txt`) and results for each split are stored in its own directory (here, `rng1/` and `rng2/`).
+```
+outDir <- sprintf("%s/nestedCV_output",getwd())
+dir(outDir)
+```
+```
+## [1] "inputNets.txt" "log.txt"       "rng1"          "rng2"
+```
+
+Look into one of the split directories. `predictionResults.txt` contains blind test prediction labels for that split. Each class has its own directory with corresponding cross-validation results.
+```
+dir(sprintf("%s/rng1",outDir))
+```
+```
+## [1] "ids.txt"               "predictionResults.txt" "SURVIVENO"            
+## [4] "SURVIVEYES"
+```
+```
+pred <- read.delim(sprintf("%s/rng1/predictionResults.txt",outDir),h=T,as.is=T)
+head(pred)
+```
+```
+##             ID age grade     stage STATUS_INT    STATUS TT_STATUS
+## 1 TCGA-B0-4688  46    G4  Stage IV          0 SURVIVENO      TEST
+## 2 TCGA-B0-4693  72    G4 Stage III          0 SURVIVENO      TEST
+## 3 TCGA-B0-4696  58    G3 Stage III          0 SURVIVENO      TEST
+## 4 TCGA-B0-4712  76    G3  Stage IV          0 SURVIVENO      TEST
+## 5 TCGA-B0-4816  49    G3  Stage II          0 SURVIVENO      TEST
+## 6 TCGA-B0-4817  81    G3 Stage III          0 SURVIVENO      TEST
+##   SURVIVEYES_SCORE SURVIVENO_SCORE PRED_CLASS
+## 1       0.01162791       0.9893617  SURVIVENO
+## 2       0.33720930       0.7127660  SURVIVENO
+## 3       0.05813953       0.7021277  SURVIVENO
+## 4       0.09302326       0.9787234  SURVIVENO
+## 5       0.52325581       0.5425532  SURVIVENO
+## 6       0.27906977       0.7659574  SURVIVENO
+```
+The cross-validation results are in the `<className>/GM_results/` directory. The set of network scores for the split are in `<className>/GM_results/<className>_pathway_CV_score.txt`.
+
+```
+dir(sprintf("%s/rng1/SURVIVEYES",outDir))
+```
+```
+## [1] "GM_results"                               
+## [2] "ids.txt"                                  
+## [3] "SURVIVEYES_query"                         
+## [4] "SURVIVEYES_query-results.report.txt"      
+## [5] "SURVIVEYES_query-results.report.txt.NRANK"
+## [6] "SURVIVEYES_query-results.report.txt.PRANK"
+## [7] "SURVIVEYES_query.log"                     
+## [8] "tmp"
+```
+```
+sc <- read.delim(sprintf("%s/rng1/SURVIVEYES/GM_results/SURVIVEYES_pathway_CV_score.txt",outDir),
+   sep="\t",h=T,as.is=T)
+head(sc)
+```
+```
+##                                                        name score
+## 1                                                stage_cont     2
+## 2                                                grade_cont     2
+## 3                                                  age_cont     2
+## 4                              RETINOL_BIOSYNTHESIS.profile     1
+## 5 GUANOSINE_NUCLEOTIDES__I_DE_NOVO__I__BIOSYNTHESIS.profile     1
+## 6    MUCIN_CORE_1_AND_CORE_2__I_O__I_-GLYCOSYLATION.profile     1
+```
+```
+## R version 3.3.1 (2016-06-21)
+## Platform: x86_64-apple-darwin13.4.0 (64-bit)
+## Running under: OS X 10.10.5 (Yosemite)
+## 
+## locale:
+## [1] en_CA.UTF-8/en_CA.UTF-8/en_CA.UTF-8/C/en_CA.UTF-8/en_CA.UTF-8
+## 
+## attached base packages:
+## [1] stats4    parallel  stats     graphics  grDevices utils     datasets 
+## [8] methods   base     
+## 
+## other attached packages:
+##  [1] netDx.examples_0.1   netDx_0.94           RColorBrewer_1.1-2  
+##  [4] pracma_2.0.7         ROCR_1.0-7           gplots_3.0.1        
+##  [7] GenomicRanges_1.26.4 GenomeInfoDb_1.10.3  IRanges_2.8.2       
+## [10] S4Vectors_0.12.2     BiocGenerics_0.20.0  combinat_0.0-8      
+## [13] doParallel_1.0.10    iterators_1.0.8      foreach_1.4.3       
+## [16] bigmemory_4.5.19     bigmemory.sri_0.1.3 
+## 
+## loaded via a namespace (and not attached):
+##  [1] Rcpp_0.12.12       compiler_3.3.1     plyr_1.8.4        
+##  [4] XVector_0.14.1     bitops_1.0-6       tools_3.3.1       
+##  [7] zlibbioc_1.20.0    digest_0.6.12      tibble_1.3.3      
+## [10] evaluate_0.10.1    gtable_0.2.0       pkgconfig_2.0.1   
+## [13] rlang_0.1.2        igraph_1.1.2       yaml_2.1.14       
+## [16] httr_1.3.1         stringr_1.2.0      knitr_1.17        
+## [19] gtools_3.5.0       caTools_1.17.1     rprojroot_1.2     
+## [22] grid_3.3.1         r2cytoscape_0.0.3  R6_2.2.2          
+## [25] XML_3.98-1.9       rmarkdown_1.6      RJSONIO_1.3-0     
+## [28] gdata_2.18.0       reshape2_1.4.2     ggplot2_2.2.1     
+## [31] magrittr_1.5       backports_1.1.0    scales_0.4.1      
+## [34] codetools_0.2-15   htmltools_0.3.6    colorspace_1.3-2  
+## [37] quadprog_1.5-5     KernSmooth_2.23-15 stringi_1.1.5     
+## [40] lazyeval_0.2.0     munsell_0.4.3      RCurl_1.95-4.8
+```
 
 # sessionInfo
+```
+sessionInfo()
+```
+```
+## R version 3.3.1 (2016-06-21)
+## Platform: x86_64-apple-darwin13.4.0 (64-bit)
+## Running under: OS X 10.10.5 (Yosemite)
+## 
+## locale:
+## [1] en_CA.UTF-8/en_CA.UTF-8/en_CA.UTF-8/C/en_CA.UTF-8/en_CA.UTF-8
+## 
+## attached base packages:
+## [1] stats4    parallel  stats     graphics  grDevices utils     datasets 
+## [8] methods   base     
+## 
+## other attached packages:
+##  [1] netDx.examples_0.1   netDx_0.94           RColorBrewer_1.1-2  
+##  [4] pracma_2.0.7         ROCR_1.0-7           gplots_3.0.1        
+##  [7] GenomicRanges_1.26.4 GenomeInfoDb_1.10.3  IRanges_2.8.2       
+## [10] S4Vectors_0.12.2     BiocGenerics_0.20.0  combinat_0.0-8      
+## [13] doParallel_1.0.10    iterators_1.0.8      foreach_1.4.3       
+## [16] bigmemory_4.5.19     bigmemory.sri_0.1.3 
+## 
+## loaded via a namespace (and not attached):
+##  [1] Rcpp_0.12.12       compiler_3.3.1     plyr_1.8.4        
+##  [4] XVector_0.14.1     bitops_1.0-6       tools_3.3.1       
+##  [7] zlibbioc_1.20.0    digest_0.6.12      tibble_1.3.3      
+## [10] evaluate_0.10.1    gtable_0.2.0       pkgconfig_2.0.1   
+## [13] rlang_0.1.2        igraph_1.1.2       yaml_2.1.14       
+## [16] httr_1.3.1         stringr_1.2.0      knitr_1.17        
+## [19] gtools_3.5.0       caTools_1.17.1     rprojroot_1.2     
+## [22] grid_3.3.1         r2cytoscape_0.0.3  R6_2.2.2          
+## [25] XML_3.98-1.9       rmarkdown_1.6      RJSONIO_1.3-0     
+## [28] gdata_2.18.0       reshape2_1.4.2     ggplot2_2.2.1     
+## [31] magrittr_1.5       backports_1.1.0    scales_0.4.1      
+## [34] codetools_0.2-15   htmltools_0.3.6    colorspace_1.3-2  
+## [37] quadprog_1.5-5     KernSmooth_2.23-15 stringi_1.1.5     
+## [40] lazyeval_0.2.0     munsell_0.4.3      RCurl_1.95-4.8
+```
 
 # References
+1. Yuan, Y. et al. (2014) Assessing the clinical utility of cancer genomic and proteomic data across tumor types. Nat Biotechnol 32, 644-52.
+1. The Cancer Genome Atlas Research Network (2013). Comprehensive molecular characterization of clear cell renal cell carcinoma. Nature 499, 43-9.
