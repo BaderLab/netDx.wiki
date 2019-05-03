@@ -3,7 +3,12 @@ In this example, we will use netDx to run **nested cross-validation design** usi
 ## Table of Contents
 * [Introduction](#introduction)
 * [Setup](#setup)
-* Add other subheaders here.
+* [Data](#data)
+* [Design custom patient similarity networks](#design-custom-patient-similarity-networks-features) (features)
+* [Define patient similarity for each network](#define-patient-similarity-for-each-network)
+* [Run nested cross-validation](#run-nested-cross-validation)
+* [Examine results directory](#examine-results-directory)
+* [References](#references)
 
 # Introduction
 In the nested design, cross-validation is performed repeatedly over multiple random splits of the data into train and blind test partitions. Feature selected networks are those that consistently score highly across the multiple splits.
