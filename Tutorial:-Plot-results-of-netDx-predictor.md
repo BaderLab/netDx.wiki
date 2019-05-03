@@ -1,5 +1,42 @@
 Following a complete predictor run, you will want to evaluate the performance of the predictor and examine the nature of feature-selected variables.
 
+# TL;DR
+Need more detail? Look at sections below. 
+```
+# requires r2cytoscape, JSONIO, Cytoscape, httr, EasyCyRest installed
+suppressWarnings(suppressMessages(require(netDx)))
+suppressWarnings(suppressMessages(require(netDx.examples)))
+
+phenoFile <- sprintf("%s/extdata/KIRC_pheno.rda",path.package("netDx.examples"))
+lnames <- load(phenoFile)
+
+# group genes into pathways
+pathFile <- sprintf("%s/extdata/Human_160124_AllPathways.gmt",
+           path.package("netDx.examples"))
+pathwayList <- readPathways(pathFile)
+xpr_genes <- sprintf("%s/extdata/EMap_input/genenames.txt",
+      path.package("netDx.examples"))
+xpr_genes <- read.delim(xpr_genes,h=FALSE,as.is=TRUE)[,1]
+pathwayList <- lapply(pathwayList, function(x) x[which(x %in% xpr_genes)])
+
+# plot results 
+inDir <- sprintf("%s/extdata/KIRC_output",
+    path.package("netDx.examples"))
+out <- plotAllResults(pheno, inDir,outDir=sprintf("%s/plots",getwd()),
+               fsCutoff=10,fsPctPass=0.7,pathwaySet=pathwayList)
+# examine results
+dir(sprintf("%s/plots",getwd()),recursive=TRUE)
+
+```
+
+* [Introduction](#introduction)
+* [Software requirements](#software-requirements)
+* [Setup](#setup)
+* [Generate results](#generate-results)
+* [Look at results](#look-at-results)
+* [sessionInfo](#sessioninfo)
+* [References](#references)
+
 # Software Requirements
 For this example to work, you will require the following components to be installed. You may have already installed these when you first setup netDx but if not, make sure these are set up now:
 
