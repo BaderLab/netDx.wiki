@@ -5,7 +5,7 @@ netDx is a **patient classifier algorithm** that can integrate several types of 
 What do you want to do?
 * [Learn how netDx works](https://netdx-manual.readthedocs.io/en/latest/Introduction.html)
 * [Get the software](https://github.com/BaderLab/netDx) (link to main page of this repo) 
-* See netDx in action with R vignettes and notebooks
+* [See netDx in action with R vignettes and notebooks](https://github.com/BaderLab/netDx/wiki/Examples)
 * [Learn to design effective predictors and use netDx with the user manual](http://netdx-manual.readthedocs.io/en/latest/index.html) (in active development; feedback welcome!)
 
 Cite: Pai S et al. [netDx: interpretable patient classification using integrated patient similarity networks](http://msb.embopress.org/content/15/3/e8497). _Molecular Systems Biology_ (2019) **15**, e8497
