@@ -1,4 +1,60 @@
 In this example, we will use netDx to run **nested cross-validation design** using multiple datatypes and custom similarity metrics.
+# TL;DR
+```
+suppressWarnings(suppressMessages(require(netDx)))
+suppressWarnings(suppressMessages(require(netDx.examples)))
+
+# load example data
+load(sprintf("%s/extdata/nestedCV_input.rda",
+             path.package("netDx.examples")))
+
+# define custom similarity function - one for gene expression nets and another, for clinical
+KIRC_makeNets <- function(dataList, groupList, netDir,...) {
+    netList <- c()
+    # make RNA nets: group by pathway
+    if (!is.null(groupList[["rna"]])) { 
+    netList <- makePSN_NamedMatrix(dataList$rna, 
+                    rownames(dataList$rna),
+                groupList[["rna"]],netDir,verbose=FALSE, 
+                writeProfiles=TRUE,...) 
+    netList <- unlist(netList)
+    cat(sprintf("Made %i RNA pathway nets\n", length(netList)))
+    }
+    
+    # make clinical nets,one net for each variable
+    netList2 <- c()
+    if (!is.null(groupList[["clinical"]])) {
+    netList2 <- makePSN_NamedMatrix(dataList$clinical, 
+        rownames(dataList$clinical),
+        groupList[["clinical"]],netDir,
+        simMetric="custom",customFunc=netDx::normDiff, # custom function
+        sparsify=TRUE,verbose=TRUE,append=TRUE,...)
+    }
+    netList2 <- unlist(netList2)
+    cat(sprintf("Made %i clinical nets\n", length(netList2)))
+    netList <- c(netList,netList2) 
+    cat(sprintf("Total of %i nets\n", length(netList)))
+    return(netList)
+}
+
+# run nested CV call
+runPredictor_nestedCV(pheno,
+   dataList=dats,groupList=groupList,
+   makeNetFunc=KIRC_makeNets, ### custom network creation function
+   outDir=sprintf("%s/nestedCV_output",getwd()), ## absolute path
+   numCores=1L,nFoldCV=2L, CVcutoff=1L,numSplits=2L)
+
+outDir <- sprintf("%s/nestedCV_output",getwd())
+
+# look at patient labels for first train/test split
+pred <- read.delim(sprintf("%s/rng1/predictionResults.txt",outDir),h=T,as.is=T)
+head(pred)
+
+# look at feature scores for first train/test split
+sc <- read.delim(sprintf("%s/rng1/SURVIVEYES/GM_results/SURVIVEYES_pathway_CV_score.txt",outDir),
+   sep="\t",h=T,as.is=T)
+head(sc)
+```
 
 ## Table of Contents
 * [Introduction](#introduction)
