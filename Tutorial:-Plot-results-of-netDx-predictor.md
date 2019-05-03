@@ -28,6 +28,7 @@ out <- plotAllResults(pheno, inDir,outDir=sprintf("%s/plots",getwd()),
 dir(sprintf("%s/plots",getwd()),recursive=TRUE)
 
 ```
+# Table of Contents
 
 * [Introduction](#introduction)
 * [Software requirements](#software-requirements)
