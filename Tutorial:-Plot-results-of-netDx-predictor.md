@@ -175,7 +175,7 @@ predPerf <- plotPerf(inDir, predClasses=predClasses)
 ```
 ## Single directory provided, retrieving prediction files
 ```
-< auroc.png IMAGE GOES HERE >
+![](https://github.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/auroc.png)
 
 ## Feature-level scores
 Feature-level scores are one of the outputs of feature-selection. These indicate the predictive strength of a feature, so that networks with higher scores indicate those with greater predictive power for the class in question. Note that in netDx, feature selection occurs once per patient class (i.e. here, once for `SURVIVEYES` and once for `SURVIVENO`), so each feature gets a predictive score for each class.
@@ -340,7 +340,7 @@ for (curGroup in names(EMap_input)[1:2]) {
 ## [1] "http://localhost:1234/v1/commands/view/export?OutputFile=/Users/ahmadshah/netDx/examples/plots/EnrichmentMap_SURVIVENO.png"
 ```
 The enrichment map showing the top-scoring networks for `SURVIVEYES` should now be active in Cytoscape. It should look like this:
-<emap_view.png INSERT IMAGE>
+![](https://github.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/emap_view.png)
 richmentMap for the SURVIVEYES class
 
 Nodes are coloured by the highest consistent score the particular feature achieved; consistency is defined as having achieved the score for >70% of the splits.
@@ -348,7 +348,7 @@ Nodes are coloured by the highest consistent score the particular feature achiev
 Note: Node labels for individual features have been turned off to remove visual clutter. These can be enabled interactively in Cytoscape.
 
 There should also be a second EnrichmentMap for the `SURVIVENO` class:
-<survive_no_map.png INSERT IMAGE>
+![](https://github.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/survive_no_emap.png)
 
 ## Computing the integrated patient similarity network
 An integrated patient network is constructed by aggregating feature-selected networks for all classes. It represents the overall view of patient similarity that results from identifying predictive networks through the netDx predictor.
@@ -389,7 +389,7 @@ netInfo <- plotIntegratedPSN(pheno=pheno,baseDir=sprintf("%s/rng1",inDir),
 ```
 The Cytoscape session should now show a network that looks like this: 
 
-<integrated_net INSERT IMAGE>
+![](https://github.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/integrated_net.png)
 
 The returned `netInfo` object contains several pieces of information related to the integrated network shown above, including the path to the full similarity network (`aggPSN_FULL`), the pruned dissimilarity network (`aggPDN_pruned`), and information about the resulting view in Cytoscape (`network_suid` and `netView`).
 
