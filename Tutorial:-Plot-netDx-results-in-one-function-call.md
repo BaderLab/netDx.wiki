@@ -151,7 +151,7 @@ out <- plotAllResults(pheno, inDir,outDir=sprintf("%s/plots",getwd()),
 ```
 ## Loading required package: reshape2
 ```
-![](thub.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/onecall_auc.png)
+![](https://github.com/BaderLab/netDx-manual/blob/master/docs/_static/images/netdx_wiki/onecall_auc.png)
 ```
 ## 
 ##  12234 pairs have no edges (counts directed edges)
