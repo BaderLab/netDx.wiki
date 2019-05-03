@@ -8,7 +8,7 @@ What do you want to do?
 * [See netDx in action with R vignettes and notebooks](https://github.com/BaderLab/netDx/wiki/Examples)
 * [Learn to design effective predictors and use netDx with the user manual](http://netdx-manual.readthedocs.io/en/latest/index.html) (in active development; feedback welcome!)
 
-Cite: Pai S, Hui S, Isserlin I, Shah MA, Kaka H, and GD Bader. [netDx: interpretable patient classification using integrated patient similarity networks](http://msb.embopress.org/content/15/3/e8497). _Molecular Systems Biology_ (2019) **15**, e8497
+**Reference:** Pai S, Hui S, Isserlin I, Shah MA, Kaka H, and GD Bader. [netDx: interpretable patient classification using integrated patient similarity networks](http://msb.embopress.org/content/15/3/e8497). _Molecular Systems Biology_ (2019) **15**, e8497
 
 Questions?
 Contact [Shraddha Pai](mailto:shraddha.pai@utoronto.ca)
